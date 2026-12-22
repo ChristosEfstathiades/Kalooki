@@ -9,64 +9,33 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as GameMatchIdRouteImport } from './routes/game.$matchId'
-import { Route as AppVerifyEmailRouteImport } from './routes/_app.verify-email'
-import { Route as AppTipsRouteImport } from './routes/_app.tips'
-import { Route as AppSignupRouteImport } from './routes/_app.signup'
-import { Route as AppSigninRouteImport } from './routes/_app.signin'
-import { Route as AppRulesRouteImport } from './routes/_app.rules'
-import { Route as AppPrivacyRouteImport } from './routes/_app.privacy'
-import { Route as AppContactRouteImport } from './routes/_app.contact'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppAuthRouteImport } from './routes/_app._auth'
-import { Route as AppAuthSettingsRouteImport } from './routes/_app._auth.settings'
-import { Route as AppAuthPlayRouteImport } from './routes/_app._auth.play'
-import { Route as AppAuthLeaderboardRouteImport } from './routes/_app._auth.leaderboard'
+import { Route as AppContactRouteImport } from './routes/_app.contact'
+import { Route as AppPrivacyRouteImport } from './routes/_app.privacy'
+import { Route as AppRulesRouteImport } from './routes/_app.rules'
+import { Route as AppSigninRouteImport } from './routes/_app.signin'
+import { Route as AppSignupRouteImport } from './routes/_app.signup'
+import { Route as AppTipsRouteImport } from './routes/_app.tips'
+import { Route as AppVerifyEmailRouteImport } from './routes/_app.verify-email'
+import { Route as GameMatchIdRouteImport } from './routes/game.$matchId'
 import { Route as AppAuthHistoryRouteImport } from './routes/_app._auth.history'
+import { Route as AppAuthLeaderboardRouteImport } from './routes/_app._auth.leaderboard'
+import { Route as AppAuthPlayRouteImport } from './routes/_app._auth.play'
+import { Route as AppAuthSettingsRouteImport } from './routes/_app._auth.settings'
 
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GameMatchIdRoute = GameMatchIdRouteImport.update({
-  id: '/game/$matchId',
-  path: '/game/$matchId',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppVerifyEmailRoute = AppVerifyEmailRouteImport.update({
-  id: '/verify-email',
-  path: '/verify-email',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTipsRoute = AppTipsRouteImport.update({
-  id: '/tips',
-  path: '/tips',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSignupRoute = AppSignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSigninRoute = AppSigninRouteImport.update({
-  id: '/signin',
-  path: '/signin',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRulesRoute = AppRulesRouteImport.update({
-  id: '/rules',
-  path: '/rules',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPrivacyRoute = AppPrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
+const AppAuthRoute = AppAuthRouteImport.update({
+  id: '/_auth',
   getParentRoute: () => AppRoute,
 } as any)
 const AppContactRoute = AppContactRouteImport.update({
@@ -74,18 +43,44 @@ const AppContactRoute = AppContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAuthRoute = AppAuthRouteImport.update({
-  id: '/_auth',
+const AppPrivacyRoute = AppPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAuthSettingsRoute = AppAuthSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppAuthRoute,
+const AppRulesRoute = AppRulesRouteImport.update({
+  id: '/rules',
+  path: '/rules',
+  getParentRoute: () => AppRoute,
 } as any)
-const AppAuthPlayRoute = AppAuthPlayRouteImport.update({
-  id: '/play',
-  path: '/play',
+const AppSigninRoute = AppSigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSignupRoute = AppSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTipsRoute = AppTipsRouteImport.update({
+  id: '/tips',
+  path: '/tips',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVerifyEmailRoute = AppVerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => AppRoute,
+} as any)
+const GameMatchIdRoute = GameMatchIdRouteImport.update({
+  id: '/game/$matchId',
+  path: '/game/$matchId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAuthHistoryRoute = AppAuthHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
   getParentRoute: () => AppAuthRoute,
 } as any)
 const AppAuthLeaderboardRoute = AppAuthLeaderboardRouteImport.update({
@@ -93,9 +88,14 @@ const AppAuthLeaderboardRoute = AppAuthLeaderboardRouteImport.update({
   path: '/leaderboard',
   getParentRoute: () => AppAuthRoute,
 } as any)
-const AppAuthHistoryRoute = AppAuthHistoryRouteImport.update({
-  id: '/history',
-  path: '/history',
+const AppAuthPlayRoute = AppAuthPlayRouteImport.update({
+  id: '/play',
+  path: '/play',
+  getParentRoute: () => AppAuthRoute,
+} as any)
+const AppAuthSettingsRoute = AppAuthSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AppAuthRoute,
 } as any)
 
@@ -205,13 +205,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_app': {
-      id: '/_app'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -219,53 +212,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/game/$matchId': {
-      id: '/game/$matchId'
-      path: '/game/$matchId'
-      fullPath: '/game/$matchId'
-      preLoaderRoute: typeof GameMatchIdRouteImport
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/verify-email': {
-      id: '/_app/verify-email'
-      path: '/verify-email'
-      fullPath: '/verify-email'
-      preLoaderRoute: typeof AppVerifyEmailRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/tips': {
-      id: '/_app/tips'
-      path: '/tips'
-      fullPath: '/tips'
-      preLoaderRoute: typeof AppTipsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/signup': {
-      id: '/_app/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof AppSignupRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/signin': {
-      id: '/_app/signin'
-      path: '/signin'
-      fullPath: '/signin'
-      preLoaderRoute: typeof AppSigninRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/rules': {
-      id: '/_app/rules'
-      path: '/rules'
-      fullPath: '/rules'
-      preLoaderRoute: typeof AppRulesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/privacy': {
-      id: '/_app/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof AppPrivacyRouteImport
+    '/_app/_auth': {
+      id: '/_app/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppAuthRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/contact': {
@@ -275,25 +233,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppContactRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/_auth': {
-      id: '/_app/_auth'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppAuthRouteImport
+    '/_app/privacy': {
+      id: '/_app/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof AppPrivacyRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/_auth/settings': {
-      id: '/_app/_auth/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AppAuthSettingsRouteImport
-      parentRoute: typeof AppAuthRoute
+    '/_app/rules': {
+      id: '/_app/rules'
+      path: '/rules'
+      fullPath: '/rules'
+      preLoaderRoute: typeof AppRulesRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_app/_auth/play': {
-      id: '/_app/_auth/play'
-      path: '/play'
-      fullPath: '/play'
-      preLoaderRoute: typeof AppAuthPlayRouteImport
+    '/_app/signin': {
+      id: '/_app/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof AppSigninRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/signup': {
+      id: '/_app/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof AppSignupRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/tips': {
+      id: '/_app/tips'
+      path: '/tips'
+      fullPath: '/tips'
+      preLoaderRoute: typeof AppTipsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/verify-email': {
+      id: '/_app/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof AppVerifyEmailRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/game/$matchId': {
+      id: '/game/$matchId'
+      path: '/game/$matchId'
+      fullPath: '/game/$matchId'
+      preLoaderRoute: typeof GameMatchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/_auth/history': {
+      id: '/_app/_auth/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof AppAuthHistoryRouteImport
       parentRoute: typeof AppAuthRoute
     }
     '/_app/_auth/leaderboard': {
@@ -303,11 +296,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAuthLeaderboardRouteImport
       parentRoute: typeof AppAuthRoute
     }
-    '/_app/_auth/history': {
-      id: '/_app/_auth/history'
-      path: '/history'
-      fullPath: '/history'
-      preLoaderRoute: typeof AppAuthHistoryRouteImport
+    '/_app/_auth/play': {
+      id: '/_app/_auth/play'
+      path: '/play'
+      fullPath: '/play'
+      preLoaderRoute: typeof AppAuthPlayRouteImport
+      parentRoute: typeof AppAuthRoute
+    }
+    '/_app/_auth/settings': {
+      id: '/_app/_auth/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppAuthSettingsRouteImport
       parentRoute: typeof AppAuthRoute
     }
   }

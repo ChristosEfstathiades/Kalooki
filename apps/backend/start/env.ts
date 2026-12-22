@@ -46,9 +46,16 @@ export default await Env.create(new URL('../', import.meta.url), {
   MAIL_FROM_ADDRESS: Env.schema.string.optional(),
   MAIL_FROM_NAME: Env.schema.string.optional(),
 
-  // Database: SQLite by default; set DB_CONNECTION=pg (plus the PG_*
-  // variables) in production
+  // Production only: set false to let new accounts sign in without
+  // verifying their email, for a launch before a sending domain exists.
+  // Defaults to true. See #services/email_verification_service
+  REQUIRE_EMAIL_VERIFICATION: Env.schema.boolean.optional(),
+
+  // Database: SQLite by default; set DB_CONNECTION=pg in production,
+  // plus either DATABASE_URL (a full connection string, which wins) or
+  // the discrete PG_* variables
   DB_CONNECTION: Env.schema.enum.optional(['sqlite', 'pg'] as const),
+  DATABASE_URL: Env.schema.string.optional(),
   PG_HOST: Env.schema.string.optional({ format: 'host' }),
   PG_PORT: Env.schema.number.optional(),
   PG_USER: Env.schema.string.optional(),

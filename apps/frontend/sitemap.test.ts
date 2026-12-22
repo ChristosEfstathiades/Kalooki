@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { publicPages, renderSitemap } from './sitemap'
+import { publicPages, renderRobots, renderSitemap } from './sitemap'
 
 const SITE = 'https://kalookionline.example'
 const LASTMOD = '2026-07-25'
@@ -64,5 +64,26 @@ describe('renderSitemap', () => {
     expect(xml).toContain(
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     )
+  })
+})
+
+describe('renderRobots', () => {
+  it('points crawlers at the sitemap on the configured host', () => {
+    expect(renderRobots(SITE)).toContain(`Sitemap: ${SITE}/sitemap.xml`)
+    expect(renderRobots(`${SITE}/`)).toContain(`Sitemap: ${SITE}/sitemap.xml`)
+  })
+
+  it('keeps crawlers out of the signed-in pages', () => {
+    const robots = renderRobots(SITE)
+
+    for (const path of [
+      '/play',
+      '/settings',
+      '/history',
+      '/leaderboard',
+      '/signin',
+    ]) {
+      expect(robots).toContain(`Disallow: ${path}\n`)
+    }
   })
 })

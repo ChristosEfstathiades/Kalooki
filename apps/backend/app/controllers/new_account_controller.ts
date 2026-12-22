@@ -2,9 +2,11 @@ import User from '#models/user'
 import { signupValidator } from '#validators/user'
 import { mintAccessToken } from '#services/access_token_service'
 import { getSiteFlags } from '#services/site_settings_service'
-import { sendVerificationEmail } from '#services/email_verification_service'
+import {
+  isEmailVerificationRequired,
+  sendVerificationEmail,
+} from '#services/email_verification_service'
 import UserTransformer from '#transformers/user_transformer'
-import app from '@adonisjs/core/services/app'
 import logger from '@adonisjs/core/services/logger'
 import { Exception } from '@adonisjs/core/exceptions'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -13,7 +15,7 @@ export default class NewAccountController {
   /**
    * Creates a new account from email + unique username + password. In
    * development the account is active immediately; in production it
-   * must verify its email first. Refused outright while an admin has
+   * must verify its email first unless REQUIRE_EMAIL_VERIFICATION is off. Refused outright while an admin has
    * signups switched off.
    */
   async store({ request, serialize }: HttpContext) {
@@ -29,8 +31,9 @@ export default class NewAccountController {
 
     const user = await User.create({ username, email, password })
 
-    // Email verification is enforced in production only (docs/features.md).
-    if (app.inProduction) {
+    // Email verification is enforced in production only, and can be
+    // switched off there before a sending domain exists (docs/features.md).
+    if (isEmailVerificationRequired()) {
       let emailSent = true
 
       try {

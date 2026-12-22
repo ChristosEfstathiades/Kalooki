@@ -42,6 +42,35 @@ function hashToken(rawToken: string): string {
 }
 
 /**
+ * Whether verification is enforced, given the environment and the
+ * `REQUIRE_EMAIL_VERIFICATION` setting. Kept pure so the decision is
+ * testable without booting the app in production mode.
+ *
+ * Never enforced outside production (docs/features.md). In production
+ * it is enforced unless explicitly switched off, so a missing variable
+ * fails safe.
+ */
+export function shouldRequireEmailVerification(
+  inProduction: boolean,
+  configured: boolean | undefined
+): boolean {
+  return inProduction && configured !== false
+}
+
+/**
+ * Whether signup must verify the email address before the account can
+ * sign in.
+ *
+ * Switching `REQUIRE_EMAIL_VERIFICATION` off exists for a launch before
+ * a sending domain is set up, when no verification email could be
+ * delivered anyway. Accounts created meanwhile stay unverified, so
+ * switching it back on asks them to verify at their next sign-in.
+ */
+export function isEmailVerificationRequired(): boolean {
+  return shouldRequireEmailVerification(app.inProduction, env.get('REQUIRE_EMAIL_VERIFICATION'))
+}
+
+/**
  * The player-facing site, which is where verification links point. The
  * API and the site are separate origins in the deployed setup, so this
  * is not `APP_URL`; it falls back to it only for a same-origin install.

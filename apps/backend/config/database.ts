@@ -81,7 +81,11 @@ const dbConfig = defineConfig({
     pg: {
       client: 'pg',
 
-      connection: {
+      /**
+       * A connection string when one is given (Render's blueprint hands
+       * the database over as one), otherwise the discrete PG_* values.
+       */
+      connection: env.get('DATABASE_URL') ?? {
         host: env.get('PG_HOST'),
         port: env.get('PG_PORT', 5432),
         user: env.get('PG_USER'),

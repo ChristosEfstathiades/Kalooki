@@ -176,9 +176,11 @@ function hostOfUrl(url: string): string {
 
 /**
  * Hosts a chat link may point at. Set CHAT_LINK_ALLOWED_HOSTS (comma
- * separated) in production; otherwise we fall back to the host the API
- * is served from, plus the local dev hosts outside production, so match
- * history and replay links keep working without configuration.
+ * separated) to override; otherwise we fall back to the player site
+ * (FRONTEND_URL) and the host the API is served from, plus the local dev
+ * hosts outside production, so match history and replay links keep
+ * working without configuration. The player site has to be in the
+ * fallback because it usually sits on a different host from the API.
  */
 function buildAllowedHosts(): string[] {
   const configured = (env.get('CHAT_LINK_ALLOWED_HOSTS') ?? '')
@@ -190,7 +192,7 @@ function buildAllowedHosts(): string[] {
     return configured
   }
 
-  const hosts = [hostOfUrl(env.get('APP_URL'))]
+  const hosts = [hostOfUrl(env.get('FRONTEND_URL') ?? ''), hostOfUrl(env.get('APP_URL'))]
   if (!app.inProduction) {
     hosts.push('localhost', '127.0.0.1')
   }

@@ -5,8 +5,8 @@ import { mintAccessToken } from '#services/access_token_service'
 import { isWithinRestoreWindow } from '#services/account_deletion_service'
 import { isBanned } from '#services/role_service'
 import { disconnectAccessToken } from '#services/socket_service'
+import { isEmailVerificationRequired } from '#services/email_verification_service'
 import UserTransformer from '#transformers/user_transformer'
-import app from '@adonisjs/core/services/app'
 import { Exception } from '@adonisjs/core/exceptions'
 import type { HttpContext } from '@adonisjs/core/http'
 
@@ -54,8 +54,9 @@ export default class AccessTokensController {
       })
     }
 
-    // Email verification is enforced in production only (docs/features.md).
-    if (app.inProduction && !user.emailVerifiedAt) {
+    // Email verification is enforced in production only, and can be
+    // switched off there before a sending domain exists (docs/features.md).
+    if (isEmailVerificationRequired() && !user.emailVerifiedAt) {
       throw new Exception('Please verify your email address before signing in', {
         status: 403,
         code: 'E_EMAIL_NOT_VERIFIED',

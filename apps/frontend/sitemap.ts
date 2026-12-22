@@ -90,7 +90,41 @@ export function renderSitemap(
 }
 
 /**
- * Emits sitemap.xml into the client build output.
+ * Paths behind the signin guard. A crawler only ever gets the redirect
+ * to signin, so there is no page there for it to index; they also carry
+ * a noindex meta tag for anything that reaches them another way.
+ */
+const disallowedPaths = [
+  '/play',
+  '/leaderboard',
+  '/history',
+  '/settings',
+  '/signin',
+  '/game/',
+]
+
+/**
+ * Renders robots.txt, pointing crawlers at the sitemap on the host the
+ * site is actually served from.
+ *
+ * @param siteUrl Absolute origin the site is served from.
+ */
+export function renderRobots(siteUrl: string): string {
+  return [
+    '# https://www.robotstxt.org/robotstxt.html',
+    '',
+    'User-agent: *',
+    'Allow: /',
+    ...disallowedPaths.map((path) => `Disallow: ${path}`),
+    '',
+    `Sitemap: ${pageUrl(siteUrl, '/sitemap.xml')}`,
+    '',
+  ].join('\n')
+}
+
+/**
+ * Emits sitemap.xml and robots.txt into the client build output. Both
+ * name the site's own host, so neither can be a static file in public/.
  *
  * @param siteUrl Absolute origin the site is served from.
  */
@@ -109,6 +143,11 @@ export function sitemapPlugin(siteUrl: string): Plugin {
         type: 'asset',
         fileName: 'sitemap.xml',
         source: renderSitemap(siteUrl, lastmod),
+      })
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: renderRobots(siteUrl),
       })
     },
   }
