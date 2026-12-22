@@ -37,7 +37,7 @@ Accounts hold one of three hierarchical roles: `player`, `moderator`, `admin`. M
 Chat censorship and username filtering read their wordlists from `apps/backend/resources/wordlist.json`, which is **gitignored on purpose** so the words stay out of the repository. Copy `resources/wordlist.example.json` to `resources/wordlist.json` on a fresh checkout or the server refuses to boot; `apps/backend/CLAUDE.md` has the details.
 
 ### Auth & signup
-Accounts require an email, a unique username, and a password (min 8 chars, ≥1 symbol and ≥1 capital) plus confirmation. Avatars are DiceBear "bottts" robots generated from the username — there is no photo upload. Email verification is enforced **only in production**; in development accounts are active immediately. Signin offers a "remember me" option. Only authenticated users can play, and players must not be able to see other players' hidden state (e.g. opponents' cards).
+Accounts require an email, a unique username, and a password (min 8 chars, ≥1 symbol and ≥1 capital) plus confirmation. Avatars are DiceBear "bottts" robots generated from the username — there is no photo upload. Email verification is enforced **only in production**, and even there `REQUIRE_EMAIL_VERIFICATION=false` switches it off (the live site runs that way until it has a domain Resend can send from); in development accounts are active immediately. Signin offers a "remember me" option. Only authenticated users can play, and players must not be able to see other players' hidden state (e.g. opponents' cards).
 
 ### Fresh checkout
 Two things stop the backend booting, and both are gitignored on purpose:
@@ -46,16 +46,7 @@ Two things stop the backend booting, and both are gitignored on purpose:
 
 ## Commands
 
-Root scripts run through Turbo across all workspaces; per-app scripts run inside `apps/backend`.
-
-| Task | From repo root | Inside `apps/backend` |
-| --- | --- | --- |
-| Dev server (HMR) | `npm run dev` | `node ace serve --hmr` |
-| Build | `npm run build` | `node ace build` |
-| Tests | `npm test` | `node ace test` |
-| Lint | `npm run lint` | `eslint .` |
-| Typecheck | `npm run typecheck` | `tsc --noEmit` |
-| Format | `npm run format` | `prettier --write .` |
+Root scripts run through Turbo across all workspaces; each app's `package.json` lists its own.
 
 Dev ports: backend **3333**, player site **3000**, admin site **3001**.
 
@@ -67,9 +58,7 @@ Dev ports: backend **3333**, player site **3000**, admin site **3001**.
 - `.claude/skills/verify` is a project skill describing how to run and observe the app end-to-end on this machine: checking whether the dev servers are already up before restarting them, seeding users through the real signup API, inserting finished matches straight into `matches`/`match_players`, and screenshotting authed pages (and driving dnd-kit drags) with headless Edge over CDP. Read it before building a one-off harness.
 - `database/schema.ts` **fails `npm run lint`**. It is generated, marked DO NOT EDIT, and rewritten on every `migration:run`, so the errors come straight back — not something you broke.
 
-Frontend scripts run inside `apps/frontend` (also driven by Turbo from root): `npm run dev` (Vite on port 3000), `npm run build`, `npm test` (Vitest — the only specs are `security-headers.test.ts` and `sitemap.test.ts` at the **app root**, not under `src/`; there are no component tests), `npm run lint` (ESLint), `npm run format` (Prettier + eslint --fix). Route generation: `npm run generate-routes` (`tsr generate`).
-
-Admin scripts run inside `apps/admin`: `npm run dev` (Vite on port 3001), `npm run build` (output in `dist/`), `npm run lint`, `npm run typecheck`. It has no tests or route generation.
+Frontend Vitest specs (`security-headers.test.ts`, `sitemap.test.ts`, `prerender-check.test.ts`, `render-blueprint.test.ts`) live at the `apps/frontend` **root**, not under `src/`; there are no component tests. Regenerate routes with `npm run generate-routes`.
 
 ## Architecture
 
@@ -92,16 +81,10 @@ Entry points: `providers/socket_provider.ts` attaches the server once the HTTP s
 
 On the frontend, `src/lib/socket.ts` is a singleton whose auth callback re-reads the stored token on every reconnect.
 
-### Rate limiting
-Every route group carries a throttle defined in `start/limiter.ts`: `authThrottle` (per-IP, on signup/login/email verification) and `apiThrottle` (keyed by user id, falling back to IP via silent auth). The failed-login lockout and the per-account group-creation cap are consumed inside their controllers instead, so only a request that gets that far spends a slot. Limits are exported constants because the limiter manager caches instances by option values and tests need to reach the same ones.
-
-### Email
-Outgoing mail goes through `@adonisjs/mail` with **Resend** as the only configured mailer (`apps/backend/config/mail.ts`). One mailer is defined on purpose: a fallback transport that silently accepts messages in production is how "the verification email never arrived" becomes an invisible failure. The single transactional message today is the signup verification link.
-
-Without `RESEND_API_KEY`, `#services/email_verification_service` logs the verification link instead of sending it, and **throws in production** rather than leaving an account unusable. So development and tests never post to a real provider, and a misconfigured production deploy fails loudly. `MAIL_FROM_ADDRESS` must sit on a domain verified with Resend (SPF + DKIM) or the provider rejects the message. Verification links point at `FRONTEND_URL` (the player site), not the API, and fall back to `APP_URL` when unset, which is only correct for a same-origin deployment.
+Rate limiting and outgoing email are backend-only; see `apps/backend/CLAUDE.md`.
 
 ### Deployment
-The live target is **Render**, described by `render.yaml` (blueprint) and `render-build.sh`. It defines the backend web service and its Postgres only — the two SPAs deploy separately, for the reasons in `Developer/deployment-render.md` §8. It tracks the **`production` branch**, not `main`. The build script places the gitignored wordlist from a Render secret file and fails loudly when it is absent, since the server would otherwise only discover it at boot.
+The live target is **Render**, described entirely by `render.yaml` (blueprint): the backend web service, its Postgres, and the player and admin sites as static sites. It tracks the **`production` branch**, not `main`. Until there is a custom domain every URL is a `*.onrender.com` hostname hardcoded in `render.yaml`; change them together (`apps/frontend/render-blueprint.test.ts` fails if the CSP header, `VITE_API_URL` and the API's URLs disagree). The static sites get their security headers and SPA rewrite from `render.yaml`, not from Nitro, and the player site falls back to `/_shell.html`, never `index.html` (that is the prerendered home page). Each service has a `buildFilter`, so a frontend-only commit does not redeploy the API and end live games. The backend build (`render-build.sh`) places the gitignored wordlist from a Render secret file and fails loudly when it is absent, since the server would otherwise only discover it at boot.
 
 ## Coding conventions
 
